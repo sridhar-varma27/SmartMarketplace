@@ -6,7 +6,7 @@ from data.products import products
 
 
 def render():
-    favicon_path = Path(__file__).resolve().parents[1] / "favicon.png"
+    favicon_path = Path(__file__).resolve().parents[1] / "favicon.svg"
     col1, col2 = st.columns([0.07, 0.93], vertical_alignment="center")
     with col1:
         st.image(str(favicon_path), width=45)
