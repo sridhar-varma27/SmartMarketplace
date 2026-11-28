@@ -3,7 +3,7 @@ import streamlit as st
 from styles import apply_styles
 from pages import home, products, inventory, analytics, duplicates, performance, co1_sessions
 
-st.set_page_config(page_title="Smart Marketplace", page_icon="favicon.png", layout="wide",
+st.set_page_config(page_title="Smart Marketplace", page_icon="favicon.svg", layout="wide",
                    initial_sidebar_state="expanded")
 
 page_objects = {
