@@ -19,10 +19,10 @@ page_objects = {
                                    icon=":material/content_copy:", url_path="duplicates"),
     "Performance": st.Page(performance.render, title="Performance", icon=":material/speed:",
                            url_path="performance"),
-    "CO1 Sessions": st.Page(co1_sessions.render, title="CO1 Sessions", icon=":material/school:",
-                            url_path="co1-sessions"),
-    "CO2 Sessions": st.Page(co2_sessions.render, title="CO2 Sessions", icon=":material/account_tree:",
-                            url_path="co2-sessions")
+    "Search Optimization": st.Page(co1_sessions.render, title="Search Optimization", icon=":material/tune:",
+                            url_path="search-optimization"),
+    "Advanced Data Services": st.Page(co2_sessions.render, title="Advanced Data Services", icon=":material/hub:",
+                            url_path="advanced-data-services")
 }
 
 current_page = st.navigation(list(page_objects.values()), position="hidden")
@@ -41,18 +41,17 @@ with st.sidebar:
     st.page_link(page_objects["Products"], label="Products", icon=":material/inventory_2:")
     st.page_link(page_objects["Inventory"], label="Inventory", icon=":material/warehouse:")
     st.markdown("---")
-    st.markdown("##### ANALYSIS")
+    st.markdown("##### INSIGHTS")
     st.page_link(page_objects["Analytics"], label="Analytics", icon=":material/analytics:")
     st.page_link(page_objects["Duplicate Detection"], label="Duplicate Detection", icon=":material/content_copy:")
     st.page_link(page_objects["Performance"], label="Performance", icon=":material/speed:")
-    st.page_link(page_objects["CO1 Sessions"], label="CO1 Sessions", icon=":material/school:")
-    st.page_link(page_objects["CO2 Sessions"], label="CO2 Sessions", icon=":material/account_tree:")
+    st.page_link(page_objects["Search Optimization"], label="Search Optimization", icon=":material/tune:")
+    st.page_link(page_objects["Advanced Data Services"], label="Advanced Data Services", icon=":material/hub:")
     st.markdown("---")
     st.markdown("""
         <div class="sidebar-footer">
-            <p><b>AEDS Academic Project</b></p>
-            <p>Smart Marketplace System</p>
-            <p>2026–2027</p>
+            <p><b>Marketplace Intelligence Platform</b></p>
+            <p>Product Search & Analytics</p>
         </div>
         """, unsafe_allow_html=True)
 
