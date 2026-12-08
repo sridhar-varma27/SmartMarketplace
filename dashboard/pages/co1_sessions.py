@@ -14,13 +14,13 @@ from src.session6_model_selection import choose_strategy, crossover_table
 
 
 def render():
-    st.title(":material/school: CO1 — Six Session Practical Lab")
-    st.write("One integrated set of executable experiments for Sessions 1–6. Measured timings are generated on the current machine; model estimates and guided hardware traces are labelled separately.")
-    tabs = st.tabs(["S1 · Models & Baseline", "S2 · Hardware", "S3 · Amortised",
-                    "S4 · Fingerprints", "S5 · Profiling", "S6 · Model Selection"])
+    st.title(":material/school: Search Optimization & Performance")
+    st.write("Explore search strategies, hardware efficiency, data growth, duplicate detection and workload-based optimization. Measurements are generated on the current machine; estimates and guided hardware analysis are labelled separately.")
+    tabs = st.tabs(["Search Models", "Hardware Efficiency", "Data Growth",
+                    "Duplicate Fingerprints", "Search Benchmark", "Strategy Advisor"])
 
     with tabs[0]:
-        st.subheader("Session 1 — Computational models and project baseline")
+        st.subheader("Search Models and Baseline")
         st.markdown("Trace the exact in-stock Laptop search below ₹60,000 on the 20-record fixture.")
         trace = pd.DataFrame(hand_trace(hand_trace_products, "Laptop", 60000))
         st.dataframe(trace, hide_index=True, width="stretch")
@@ -39,11 +39,11 @@ def render():
         st.info("RAM counts record checks. External-memory and cache-oblivious columns estimate sequential block transfers. PRAM work is total operations; the span shown is a simple chunked-scan estimate, not a measured parallel runtime.")
 
     with tabs[1]:
-        st.subheader("Session 2 — Hardware performance bottlenecks")
+        st.subheader("Hardware Efficiency")
         size = st.select_slider("Synthetic catalogue size", options=[100, 1000, 10000, 100000], value=10000)
         dataset = generate_catalogue(size)
         repeats = st.select_slider("Repeated timing trials", options=[3, 5, 7], value=5)
-        if st.button("Run Session 2 experiments", key="run_s2"):
+        if st.button("Run Hardware Experiments", key="run_s2"):
             st.session_state.s2_memory = memory_layout_experiment(dataset, repeats)
             st.session_state.s2_filter = filtering_experiment(dataset, repeats=repeats)
             st.session_state.s2_numpy = numpy_vectorized_experiment(dataset, repeats=repeats)
@@ -66,7 +66,7 @@ def render():
         st.caption("Python list traversal does not expose physical cache misses or machine branches. NumPy columnar operations run in native code and may use SIMD, but this benchmark does not prove which instructions ran. Use hardware counters/profiler tools for actual cache, branch and SIMD measurements. NUMA/GPU items are guided analysis unless matching hardware and tools are available.")
 
     with tabs[2]:
-        st.subheader("Session 3 — Amortised analysis of growing event storage")
+        st.subheader("Dynamic Data Growth")
         count = st.slider("Number of appends", 8, 256, 64, step=8)
         history, summary = run_growth_experiment(count)
         c1, c2, c3 = st.columns(3)
@@ -82,7 +82,7 @@ def render():
         st.info("A single append can copy many elements during resizing. Across n appends, total copying is linear, so amortised append cost is O(1).")
 
     with tabs[3]:
-        st.subheader("Session 4 — Expected complexity and fingerprints")
+        st.subheader("Duplicate Fingerprints")
         bits = st.slider("Fingerprint width (bits)", 1, 16, 2)
         sample, result = collision_demo(bits)
         st.write(f"Naive pairwise comparisons for {len(sample)} records: **{naive_pair_comparisons(sample)}**")
@@ -99,10 +99,10 @@ def render():
             st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         else:
             st.write("No exact duplicate groups found.")
-        st.warning("A fingerprint match is only a candidate. Always compare normalized full text before merging records. Tiny fingerprints deliberately create collisions for this exercise.")
+        st.warning("A fingerprint match is only a candidate. Always compare normalized full text before merging records. Tiny fingerprints deliberately create collisions for this demonstration.")
 
     with tabs[4]:
-        st.subheader("Session 5 — Profiling-driven optimisation")
+        st.subheader("Search Performance Benchmark")
         size = st.select_slider("Catalogue size for profiling", options=[100, 1000, 10000, 100000], value=10000, key="s5_size")
         category = st.selectbox("Search category", ["Laptop", "Mobile", "Accessories"], key="s5_category")
         if st.button("Profile baseline and indexed search", key="run_s5"):
@@ -124,7 +124,7 @@ def render():
         st.info("This is a controlled comparison of one optimisation (category index). It is not assumed to be faster for every catalogue size or query count.")
 
     with tabs[5]:
-        st.subheader("Session 6 — Choosing a computational model")
+        st.subheader("Search Strategy Advisor")
         n = st.number_input("Catalogue size", min_value=10, max_value=1000000, value=10000, step=1000)
         q = st.number_input("Expected queries between catalogue rebuilds", min_value=1, max_value=1000000, value=100)
         fraction = st.slider("Estimated fraction in selected category", 0.01, 1.0, 0.25)
@@ -134,6 +134,6 @@ def render():
         st.caption(recommendation["warning"])
         st.markdown("**Illustrative work estimates**")
         st.dataframe(pd.DataFrame(crossover_table()), hide_index=True, width="stretch")
-        st.markdown("**Milestone 1 release checklist**")
+        st.markdown("**Optimization Readiness Checklist**")
         for item in ["Exact search agrees with the correctness oracle", "RAM and block-transfer assumptions documented", "Memory-layout and filtering experiments recorded", "Dynamic-array copies and amortised bound explained", "Fingerprint collisions verified using exact text", "Profile before/after and index build cost reported", "Final strategy justified using workload and measured evidence"]:
-            st.checkbox(item, key="m1_" + item[:18])
+            st.checkbox(item, key="optimization_" + item[:18])
