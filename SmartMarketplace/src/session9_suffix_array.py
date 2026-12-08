@@ -10,7 +10,7 @@ def build_lcp(text,sa):
     lcp=[0]*len(sa); height=0
     for i in range(len(text)):
         r=rank[i]
-        if r==0: continue
+        if r==0: height=0; continue
         j=sa[r-1]
         while i+height<len(text) and j+height<len(text) and text[i+height]==text[j+height]: height+=1
         lcp[r]=height
@@ -31,7 +31,8 @@ class DocumentSuffixIndex:
             if self.text.startswith(pattern,pos):
                 doc_id=next((i for i,start in enumerate(self.starts)
                              if start<=pos<start+len(self.documents[i])),None)
-                if doc_id is not None: found.append({"document":doc_id,"offset":pos-self.starts[doc_id]})
+                if doc_id is not None and pos+len(pattern)<=self.starts[doc_id]+len(self.documents[doc_id]):
+                    found.append({"document":doc_id,"offset":pos-self.starts[doc_id]})
         return sorted(found,key=lambda x:(x["document"],x["offset"]))
 def suffix_demo():
     docs=["wireless laptop for study","wireless mouse accessory","laptop for programming"]
