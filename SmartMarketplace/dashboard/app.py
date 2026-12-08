@@ -1,7 +1,7 @@
 import streamlit as st
 
 from styles import apply_styles
-from pages import home, products, inventory, analytics, duplicates, performance, co1_sessions
+from pages import home, products, inventory, analytics, duplicates, performance, co1_sessions, co2_sessions
 
 st.set_page_config(page_title="Smart Marketplace", page_icon="favicon.svg", layout="wide",
                    initial_sidebar_state="expanded")
@@ -20,7 +20,9 @@ page_objects = {
     "Performance": st.Page(performance.render, title="Performance", icon=":material/speed:",
                            url_path="performance"),
     "CO1 Sessions": st.Page(co1_sessions.render, title="CO1 Sessions", icon=":material/school:",
-                            url_path="co1-sessions")
+                            url_path="co1-sessions"),
+    "CO2 Sessions": st.Page(co2_sessions.render, title="CO2 Sessions", icon=":material/account_tree:",
+                            url_path="co2-sessions")
 }
 
 current_page = st.navigation(list(page_objects.values()), position="hidden")
@@ -44,6 +46,7 @@ with st.sidebar:
     st.page_link(page_objects["Duplicate Detection"], label="Duplicate Detection", icon=":material/content_copy:")
     st.page_link(page_objects["Performance"], label="Performance", icon=":material/speed:")
     st.page_link(page_objects["CO1 Sessions"], label="CO1 Sessions", icon=":material/school:")
+    st.page_link(page_objects["CO2 Sessions"], label="CO2 Sessions", icon=":material/account_tree:")
     st.markdown("---")
     st.markdown("""
         <div class="sidebar-footer">
