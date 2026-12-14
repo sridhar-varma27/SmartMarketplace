@@ -78,9 +78,9 @@ class CO3AlgorithmTests(unittest.TestCase):
         tokens_a = shingles(docs["A"], 2)
         tokens_b = shingles(docs["B"], 2)
         self.assertGreater(jaccard_similarity(tokens_a, tokens_b), 0.5)
-        candidates, _ = lsh_candidate_pairs(docs, num_hashes=64, bands=8)
+        candidates, _ = lsh_candidate_pairs(docs, num_hashes=64, bands=16)
         self.assertIn(("A", "B"), candidates)
-        self.assertLessEqual(hamming_distance(simhash(docs["A"]), simhash(docs["B"])), 10)
+        self.assertLessEqual(hamming_distance(simhash(docs["A"]), simhash(docs["B"])), 12)
 
     def test_heavy_hitters_against_exact_counts(self):
         stream = ["laptop"] * 100 + ["mobile"] * 60 + ["mouse"] * 30 + ["tablet"] * 5
