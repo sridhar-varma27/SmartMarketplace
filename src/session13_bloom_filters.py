@@ -91,7 +91,8 @@ class ScalableBloomFilter:
 class CuckooFilter:
     """Bucketed fingerprint filter with bounded relocation and deletion."""
     def __init__(self, capacity=256, bucket_size=4, max_kicks=100, fingerprint_bits=12, seed=7):
-        self.bucket_count = max(2, math.ceil(capacity / bucket_size))
+        required_buckets = max(2, math.ceil(capacity / bucket_size))
+        self.bucket_count = 1 << (required_buckets - 1).bit_length()
         self.bucket_size = bucket_size
         self.max_kicks = max_kicks
         self.fingerprint_bits = fingerprint_bits
@@ -107,7 +108,7 @@ class CuckooFilter:
         return _hash64(item, 17) % self.bucket_count
 
     def _alternate(self, index, fingerprint):
-        return (index ^ (_hash64(fingerprint, 19) % self.bucket_count)) % self.bucket_count
+        return index ^ (_hash64(fingerprint, 19) & (self.bucket_count - 1))
 
     def add(self, item):
         fingerprint = self._fingerprint(item)
