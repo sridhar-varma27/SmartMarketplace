@@ -70,13 +70,13 @@ class ScalableBloomFilter:
         self.initial_capacity = initial_capacity
         self.error_rate = false_positive_rate
         self.growth = growth
-        self.filters = [BloomFilter(initial_capacity, false_positive_rate)]
+        self.filters = [BloomFilter(initial_capacity, false_positive_rate / 2)]
 
     def add(self, item):
         current = self.filters[-1]
         if current.inserted >= current.capacity:
             next_capacity = current.capacity * self.growth
-            next_error = self.error_rate / (2 ** len(self.filters))
+            next_error = self.error_rate / (2 ** (len(self.filters) + 1))
             self.filters.append(BloomFilter(next_capacity, next_error))
         self.filters[-1].add(item)
 
