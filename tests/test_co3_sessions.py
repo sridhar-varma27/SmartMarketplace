@@ -49,6 +49,12 @@ class CO3AlgorithmTests(unittest.TestCase):
         estimate = left.estimate()
         self.assertLess(abs(estimate - 7500) / 7500, 0.12)
         self.assertEqual(left.register_count, 1024)
+        for seed in range(5):
+            rng = random.Random(seed)
+            values = rng.sample(range(10_000_000), 5000)
+            trial = HyperLogLog(10)
+            trial.update(values)
+            self.assertLess(abs(trial.estimate() - len(values)) / len(values), 0.12)
 
     def test_count_min_sketch_never_underestimates(self):
         rng = random.Random(17)
@@ -60,6 +66,13 @@ class CO3AlgorithmTests(unittest.TestCase):
         for item, count in exact.items():
             self.assertGreaterEqual(sketch.estimate(item), count)
             self.assertLessEqual(sketch.estimate(item) - count, 80)
+        collision_sketch = CountMinSketch(epsilon=0.9, delta=0.5)
+        collision_sketch.add("popular-query", 100)
+        popular_index = next(collision_sketch._indexes("popular-query"))
+        rare_query = next(f"rare-{i}" for i in range(1000)
+                          if next(collision_sketch._indexes(f"rare-{i}")) == popular_index)
+        collision_sketch.add(rare_query)
+        self.assertGreater(collision_sketch.estimate(rare_query), 1)
 
     def test_tdigest_tail_quantiles(self):
         values = list(range(1, 10001))
