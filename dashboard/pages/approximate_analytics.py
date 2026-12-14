@@ -56,13 +56,14 @@ def render():
         counting.add("SKU-DELETE"); counting.add("SKU-KEEP")
         deleted = counting.remove("SKU-DELETE")
         cuckoo = CuckooFilter(capacity=200, seed=11)
-        cuckoo_added = all(cuckoo.add(f"CUCKOO-{i}") for i in range(100))
+        cuckoo_results = [cuckoo.add(f"CUCKOO-{i}") for i in range(220)]
+        cuckoo_added = all(cuckoo_results)
         cuckoo_deleted = cuckoo.remove("CUCKOO-10")
         c1, c2, c3 = st.columns(3)
         c1.metric("Scalable filter layers", len(scalable.filters))
         c2.metric("Counting deletion", "Removed" if deleted else "Not removed")
         c3.metric("Cuckoo deletion", "Removed" if cuckoo_deleted else "Not removed")
-        st.caption(f"Scalable filter retained all inserted IDs: {all(scalable.might_contain(f'SKU-{i}') for i in range(350))}. Cuckoo insertion succeeded: {cuckoo_added}. Ordinary Bloom filters cannot safely delete because bits may be shared by other items.")
+        st.caption(f"Scalable filter retained all inserted IDs: {all(scalable.might_contain(f'SKU-{i}') for i in range(350))}. Cuckoo insertion succeeded: {cuckoo_added}; relocation swaps: {cuckoo.relocation_swaps}. Ordinary Bloom filters cannot safely delete because bits may be shared by other items.")
         st.info("Counting-filter counters can overflow; this implementation refuses deletion when a relevant counter is saturated. Cuckoo filters store fingerprints in buckets and may relocate entries; insertion can fail when relocation is exhausted.")
 
     with tabs[1]:
