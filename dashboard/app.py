@@ -1,7 +1,7 @@
 import streamlit as st
 
 from styles import apply_styles
-from pages import home, products, inventory, analytics, duplicates, performance, co1_sessions, co2_sessions
+from pages import home, products, inventory, analytics, duplicates, performance, co1_sessions, co2_sessions, approximate_analytics
 
 st.set_page_config(page_title="Smart Marketplace", page_icon="favicon.svg", layout="wide",
                    initial_sidebar_state="expanded")
@@ -22,7 +22,9 @@ page_objects = {
     "Search Optimization": st.Page(co1_sessions.render, title="Search Optimization", icon=":material/tune:",
                             url_path="search-optimization"),
     "Advanced Data Services": st.Page(co2_sessions.render, title="Advanced Data Services", icon=":material/hub:",
-                            url_path="advanced-data-services")
+                            url_path="advanced-data-services"),
+    "Approximate Analytics": st.Page(approximate_analytics.render, title="Approximate Analytics",
+                            icon=":material/insights:", url_path="approximate-analytics")
 }
 
 current_page = st.navigation(list(page_objects.values()), position="hidden")
@@ -47,6 +49,7 @@ with st.sidebar:
     st.page_link(page_objects["Performance"], label="Performance", icon=":material/speed:")
     st.page_link(page_objects["Search Optimization"], label="Search Optimization", icon=":material/tune:")
     st.page_link(page_objects["Advanced Data Services"], label="Advanced Data Services", icon=":material/hub:")
+    st.page_link(page_objects["Approximate Analytics"], label="Approximate Analytics", icon=":material/insights:")
     st.markdown("---")
     st.markdown("""
         <div class="sidebar-footer">
