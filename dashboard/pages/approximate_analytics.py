@@ -152,7 +152,7 @@ def render():
         })
         docs["P204"] = docs["P101"] + " with excellent battery life"
         num_hashes = st.select_slider("MinHash signature size", options=[32, 64, 96, 128], value=64)
-        bands = st.select_slider("LSH bands", options=[4, 8, 16], value=8)
+        bands = st.select_slider("LSH bands", options=[4, 8, 16], value=16)
         if num_hashes % bands:
             st.warning("Choose a band count that divides the signature size.")
         else:
