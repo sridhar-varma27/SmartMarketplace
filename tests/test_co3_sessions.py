@@ -35,9 +35,10 @@ class CO3AlgorithmTests(unittest.TestCase):
 
     def test_cuckoo_insert_lookup_delete(self):
         cuckoo = CuckooFilter(capacity=200, seed=11)
-        inserted = [f"P{i}" for i in range(80)]
+        inserted = [f"P{i}" for i in range(220)]
         self.assertTrue(all(cuckoo.add(item) for item in inserted))
         self.assertTrue(all(cuckoo.might_contain(item) for item in inserted))
+        self.assertGreater(cuckoo.relocation_swaps, 0)
         self.assertTrue(cuckoo.remove("P10"))
         self.assertFalse(cuckoo.might_contain("P10"))
 
