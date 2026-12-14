@@ -78,7 +78,8 @@ class CO3AlgorithmTests(unittest.TestCase):
         tokens_a = shingles(docs["A"], 2)
         tokens_b = shingles(docs["B"], 2)
         self.assertGreater(jaccard_similarity(tokens_a, tokens_b), 0.5)
-        candidates, _ = lsh_candidate_pairs(docs, num_hashes=64, bands=16)
+        candidate_docs = {key: shingles(value, 2) for key, value in docs.items()}
+        candidates, _ = lsh_candidate_pairs(candidate_docs, num_hashes=64, bands=16)
         self.assertIn(("A", "B"), candidates)
         self.assertLessEqual(hamming_distance(simhash(docs["A"]), simhash(docs["B"])), 12)
 
