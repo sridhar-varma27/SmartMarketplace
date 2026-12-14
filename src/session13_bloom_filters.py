@@ -100,6 +100,8 @@ class CuckooFilter:
         self.buckets = [[] for _ in range(self.bucket_count)]
         self.rng = random.Random(seed)
         self.count = 0
+        self.relocation_swaps = 0
+        self.failed_insertions = 0
 
     def _fingerprint(self, item):
         return (_hash64(item, 13) & self.mask) or 1
@@ -119,16 +121,22 @@ class CuckooFilter:
                 self.buckets[index].append(fingerprint)
                 self.count += 1
                 return True
+        original_buckets = [bucket[:] for bucket in self.buckets]
         index = self.rng.choice((first, second))
         current = fingerprint
+        swaps = 0
         for _ in range(self.max_kicks):
             slot = self.rng.randrange(self.bucket_size)
             self.buckets[index][slot], current = current, self.buckets[index][slot]
+            swaps += 1
             index = self._alternate(index, current)
             if len(self.buckets[index]) < self.bucket_size:
                 self.buckets[index].append(current)
                 self.count += 1
+                self.relocation_swaps += swaps
                 return True
+        self.buckets = original_buckets
+        self.failed_insertions += 1
         return False
 
     def might_contain(self, item):
