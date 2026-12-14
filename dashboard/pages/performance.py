@@ -41,7 +41,7 @@ def render():
     else:
         st.info("Select 'Run baseline benchmarks' to generate fresh measurements on this computer.")
     st.markdown("---")
-    st.subheader("Session 1 analytical cost estimates")
+    st.subheader("Analytical cost estimates")
     st.dataframe(pd.DataFrame([scan_cost_models(n) for n in sizes]), hide_index=True, width="stretch")
     st.markdown("### Complexity")
     c1, c2 = st.columns(2)
