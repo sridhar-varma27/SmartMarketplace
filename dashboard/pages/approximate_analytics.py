@@ -1,5 +1,4 @@
 import random
-import time
 from collections import Counter
 
 import pandas as pd
@@ -35,7 +34,7 @@ def render():
         st.subheader("Fast catalogue membership checks")
         st.write("Use a Bloom filter to avoid many unnecessary exact ID lookups. A positive result is only a candidate; the database remains authoritative.")
         capacity = st.slider("Expected catalogue IDs", 100, 5000, 1000, step=100)
-        error_rate = st.select_slider("Target false-positive rate", options=[0.1, 0.05, 0.02, 0.01, 0.005], value=0.01)
+        error_rate = st.select_slider("Target false-positive rate", options=[0.005, 0.01, 0.02, 0.05, 0.1], value=0.01)
         sample = generate_catalogue(capacity)
         bloom = BloomFilter(capacity, error_rate)
         for product in sample:
@@ -93,8 +92,8 @@ def render():
 
     with tabs[2]:
         st.subheader("Search-query frequency estimates")
-        epsilon = st.select_slider("Additive error parameter (epsilon)", options=[0.1, 0.05, 0.02, 0.01], value=0.02)
-        delta = st.select_slider("Failure probability parameter (delta)", options=[0.1, 0.05, 0.01, 0.001], value=0.01)
+        epsilon = st.select_slider("Additive error parameter (epsilon)", options=[0.01, 0.02, 0.05, 0.1], value=0.02)
+        delta = st.select_slider("Failure probability parameter (delta)", options=[0.001, 0.01, 0.05, 0.1], value=0.01)
         stream = _build_stream()
         sketch = CountMinSketch(epsilon, delta)
         exact = Counter(stream)
@@ -109,6 +108,13 @@ def render():
         c1.metric("Stream updates", f"{len(stream):,}")
         c2.metric("Sketch dimensions", f"{sketch.width} × {sketch.depth}")
         c3.metric("Counter cells", f"{sketch.memory_counters:,}")
+        collision_sketch = CountMinSketch(epsilon=0.9, delta=0.5)
+        collision_sketch.add("popular-query", 100)
+        popular_index = next(collision_sketch._indexes("popular-query"))
+        rare_query = next(f"rare-{i}" for i in range(1000)
+                          if next(collision_sketch._indexes(f"rare-{i}")) == popular_index)
+        collision_sketch.add(rare_query)
+        st.caption(f"Rare-key collision example: exact count for {rare_query} is 1, while the deliberately narrow sketch estimates {collision_sketch.estimate(rare_query)} due to a collision.")
         st.caption("For nonnegative updates, Count-Min estimates do not undercount. The standard additive guarantee is approximately epsilon × total count with probability at least 1 − delta.")
 
     with tabs[3]:
@@ -159,13 +165,31 @@ def render():
         else:
             shingle_sets = {key: shingles(value, 2) for key, value in docs.items()}
             lsh_pairs, _ = lsh_candidate_pairs(shingle_sets, num_hashes, bands)
-            sim_pairs, fingerprints = simhash_candidate_pairs(docs, max_distance=8)
+            sim_distance = st.slider("Maximum SimHash Hamming distance", 4, 20, 16)
+            sim_pairs, _ = simhash_candidate_pairs(docs, max_distance=sim_distance)
             verified = []
             for first, second in lsh_pairs:
                 similarity = jaccard_similarity(shingle_sets[first], shingle_sets[second])
                 if similarity >= 0.25:
                     verified.append({"Product 1": first, "Product 2": second,
                                      "Jaccard similarity": f"{similarity:.2%}"})
+            st.markdown("**Candidate quality against labelled edited pairs**")
+            expected_pairs = {("P101", "P204"), ("P201", "P202")}
+            lsh_verified_pairs = {(row["Product 1"], row["Product 2"]) for row in verified}
+            sim_candidate_pairs = {(first, second) for first, second, _ in sim_pairs}
+            def quality(found):
+                true_positive = len(found & expected_pairs)
+                precision = true_positive / len(found) if found else 0.0
+                recall = true_positive / len(expected_pairs)
+                return precision, recall
+            lsh_precision, lsh_recall = quality(lsh_verified_pairs)
+            sim_precision, sim_recall = quality(sim_candidate_pairs)
+            q1, q2 = st.columns(2)
+            q1.metric("MinHash/LSH precision", f"{lsh_precision:.1%}")
+            q1.metric("MinHash/LSH recall", f"{lsh_recall:.1%}")
+            q2.metric("SimHash precision", f"{sim_precision:.1%}")
+            q2.metric("SimHash recall", f"{sim_recall:.1%}")
+            st.caption("The labelled edited pairs are P101/P204 and P201/P202. Precision and recall are measured against this small demonstration fixture, not a production benchmark.")
             st.markdown("**MinHash + LSH candidates after exact Jaccard verification**")
             if verified:
                 st.dataframe(pd.DataFrame(verified), hide_index=True, width="stretch")
@@ -190,7 +214,6 @@ def render():
             mg.add(item)
             ss.add(item)
         exact = exact_top_k(stream, 10)
-        exact_counts = Counter(stream)
         rows = [{"Query": item, "Exact frequency": count,
                  "Misra–Gries candidate": item in mg.candidates(),
                  "Space-Saving estimate": ss.candidates().get(item, 0)}
