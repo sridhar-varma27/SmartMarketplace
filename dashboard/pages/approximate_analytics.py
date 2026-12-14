@@ -156,6 +156,7 @@ def render():
             "P201": "Lightweight laptop for programming and study",
             "P202": "Wireless mouse accessory for desktop computers",
             "P203": "Business notebook for programming and office work",
+            "P205": "Lightweight laptop for programming and studies",
         })
         docs["P204"] = docs["P101"] + " with excellent battery life"
         num_hashes = st.select_slider("MinHash signature size", options=[32, 64, 96, 128], value=64)
@@ -174,7 +175,7 @@ def render():
                     verified.append({"Product 1": first, "Product 2": second,
                                      "Jaccard similarity": f"{similarity:.2%}"})
             st.markdown("**Candidate quality against labelled edited pairs**")
-            expected_pairs = {("P101", "P204"), ("P201", "P202")}
+            expected_pairs = {("P101", "P204"), ("P201", "P205")}
             lsh_verified_pairs = {(row["Product 1"], row["Product 2"]) for row in verified}
             sim_candidate_pairs = {(first, second) for first, second, _ in sim_pairs}
             def quality(found):
@@ -189,7 +190,7 @@ def render():
             q1.metric("MinHash/LSH recall", f"{lsh_recall:.1%}")
             q2.metric("SimHash precision", f"{sim_precision:.1%}")
             q2.metric("SimHash recall", f"{sim_recall:.1%}")
-            st.caption("The labelled edited pairs are P101/P204 and P201/P202. Precision and recall are measured against this small demonstration fixture, not a production benchmark.")
+            st.caption("The labelled edited pairs are P101/P204 and P201/P205. Precision and recall are measured against this small demonstration fixture, not a production benchmark.")
             st.markdown("**MinHash + LSH candidates after exact Jaccard verification**")
             if verified:
                 st.dataframe(pd.DataFrame(verified), hide_index=True, width="stretch")
